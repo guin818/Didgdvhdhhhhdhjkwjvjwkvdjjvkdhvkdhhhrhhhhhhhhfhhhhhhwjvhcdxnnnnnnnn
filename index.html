@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lesson 21 재시험 단어 테스트기</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; 
+            background-color: #f4f6f9; 
+            margin: 0; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            box-sizing: border-box; 
+        }
+        .quiz-container { 
+            background-color: white; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+            padding: 25px 20px; 
+            width: 100%; 
+            max-width: 480px; 
+            text-align: center; 
+            box-sizing: border-box; 
+        }
+        .progress { 
+            font-size: 15px; 
+            font-weight: bold; 
+            color: #888; 
+            margin-bottom: 15px; 
+        }
+        .question-box { 
+            background-color: #eef2f7; 
+            padding: 25px 15px; 
+            border-radius: 12px; 
+            min-height: 110px; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            font-size: 16px; 
+            color: #2c3e50; 
+            line-height: 1.6; 
+            word-break: keep-all;
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+            visibility: hidden; 
+        }
+        .definition {
+            font-weight: bold;
+            color: #2980b9;
+            width: 100%;
+            text-align: center;
+            font-size: 17px;
+        }
+        .audio-buttons-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        .audio-btn { 
+            background-color: #4A90E2; 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold; 
+            width: 100%; 
+            transition: background 0.2s;
+        }
+        .audio-btn:hover { background-color: #357abd; }
+        .answer-box { 
+            margin: 20px 0; 
+            min-height: 50px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .answer-text { 
+            font-size: 22px; 
+            font-weight: bold; 
+            color: #e74c3c; 
+            display: none; 
+            white-space: pre-line; 
+        }
+        .btn { 
+            border: none; 
+            font-weight: bold; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            transition: background 0.2s;
+        }
+        .btn-show { 
+            background-color: #2ECC71; 
+            color: white; 
+            width: 100%; 
+            margin-bottom: 15px; 
+            min-height: 52px; 
+            font-size: 17px; 
+        }
+        .btn-show:hover { background-color: #27ae60; }
+        
+        .score-buttons { 
+            display: none; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 6px; 
+            margin-bottom: 15px; 
+        }
+        .btn-small { 
+            font-size: 11px; 
+            padding: 8px 2px; 
+            min-height: 36px; 
+            color: white; 
+        }
+        .nav-buttons { 
+            display: flex; 
+            justify-content: space-between; 
+            gap: 12px; 
+        }
+        .btn-nav { 
+            background-color: #34495E; 
+            color: white; 
+            flex: 1; 
+            min-height: 52px; 
+            font-size: 17px; 
+        }
+        .btn-nav:hover { background-color: #2c3e50; }
+        .btn-nav:disabled { background-color: #d2d7d9; color: #95a5a6; cursor: not-allowed; }
+        .result-screen { display: none; }
+        .result-title { font-size: 26px; color: #2c3e50; margin-bottom: 20px; font-weight: bold; }
+        .score-text { font-size: 32px; color: #2c3e50; font-weight: bold; margin-bottom: 10px; background-color: #eef2f7; padding: 15px; border-radius: 12px; }
+        .wrong-detail { font-size: 16px; color: #7f8c8d; margin-bottom: 30px; }
+        .btn-restart { background-color: #9b59b6; color: white; width: 100%; min-height: 52px; font-size: 17px; }
+        .btn-restart:hover { background-color: #8e44ad; }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div id="quiz-area">
+        <div class="progress" id="progress">0 / 21</div>
+        
+        <div>
+            <div class="audio-buttons-group">
+                <button class="audio-btn" onclick="speakText()">🔊 데피니션 듣기</button>
+            </div>
+        </div>
+
+        <div class="question-box" id="question">
+            <div class="definition" id="qDef">영영 뜻</div>
+        </div>
+        
+        <div class="answer-box">
+            <div class="answer-text" id="answer">정답 단어 : 뜻</div>
+        </div>
+        
+        <button class="btn btn-show" id="showAnswerBtn" onclick="showAnswer()">정답 보기</button>
+        
+        <div class="score-buttons" id="scoreButtons">
+            <button class="btn btn-small" style="background-color: #2c3e50;" onclick="recordScore('both_ok')">둘 다 맞음</button>
+            <button class="btn btn-small" style="background-color: #2980b9;" onclick="recordScore('eng_ok')">영만 맞음</button>
+            <button class="btn btn-small" style="background-color: #27ae60;" onclick="recordScore('kor_ok')">한만 맞음</button>
+            <button class="btn btn-small" style="background-color: #7f8c8d;" onclick="recordScore('both_no')">둘 다 틀림</button>
+            <button class="btn btn-small" style="background-color: #d35400;" onclick="recordScore('kor_no')">한만 틀림</button>
+            <button class="btn btn-small" style="background-color: #c0392b;" onclick="recordScore('eng_no')">영만 틀림</button>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="btn btn-nav" id="prevBtn" onclick="prevQuestion()">이전</button>
+            <button class="btn btn-nav" id="nextBtn" onclick="nextQuestion()">다음</button>
+        </div>
+    </div>
+
+    <div id="result-area" class="result-screen">
+        <div class="result-title">💯 Lesson 21 학습 종료</div>
+        <div class="score-text" id="finalScore">총 틀린 개수: 0개</div>
+        <div class="wrong-detail" id="wrongDetail">상세 결과 준비 중</div>
+        <button class="btn btn-restart" onclick="restartQuiz()">다시 처음부터 하기</button>
+    </div>
+</div>
+
+<script>
+    const originalWords = [
+        { word: "remind", mean: "상기시키다", desc: "to make someone remember to do something" },
+        { word: "messy", mean: "지저분한", desc: "not neat; in a mess" },
+        { word: "entrance", mean: "입구", desc: "a place through which you enter" },
+        { word: "anniversary", mean: "기념일", desc: "the date each year that is the same date on which a wedding or other important event happened" },
+        { word: "weed", mean: "잡초", desc: "any plant that grows wild in places where people do not want it to grow" },
+        { word: "commander", mean: "사령관", desc: "a person who leads and controls" },
+        { word: "disaster", mean: "재난", desc: "a sudden event that causes a lot of damage" },
+        { word: "peaceful", mean: "평화로운", desc: "without war or fighting" },
+        { word: "handicraft", mean: "수공예품", desc: "work that requires skill at making things by hand or the products of such work" },
+        { word: "prickle", mean: "가시", desc: "a small, sharp, pointed growth or extension, such as a plant thorn" },
+        { word: "confused", mean: "혼란스러운", desc: "having difficulty perceiving or understanding because of conflicting or otherwise incomprehensible information; perplexed; puzzled" },
+        { word: "engage", mean: "고용하다", desc: "to get or use the service of someone; hire" },
+        { word: "widen", mean: "넓어지다", desc: "to make or become wide or wider" },
+        { word: "variation", mean: "변형", desc: "a slightly different form or version of something, such as an artistic work" },
+        { word: "court", mean: "법정", desc: "a place where legal matters are heard" },
+        { word: "disagree", mean: "동의하지 않다", desc: "to have a different opinion or not agree" },
+        { word: "sorrow", mean: "슬픔", desc: "the feeling of being sad" },
+        { word: "occupy", mean: "차지하다", desc: "to fill or use space or time" },
+        { word: "aisle", mean: "통로", desc: "an open space to walk between rows of seats or shelves" },
+        { word: "difficulty", mean: "곤경", desc: "the condition of being hard to do" },
+        { word: "valley", mean: "계곡", desc: "a long area of low land between mountains or hills" }
+    ];
+
+    let currentWords = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function initQuiz() {
+        currentWords = shuffle([...originalWords]);
+        currentIndex = 0;
+        userAnswers = new Array(currentWords.length).fill(null);
+    }
+
+    function updateQuiz() {
+        const current = currentWords[currentIndex];
+        document.getElementById('progress').innerText = (currentIndex + 1) + " / " + currentWords.length;
+        document.getElementById('qDef').innerText = current.desc;
+        document.getElementById('answer').innerText = "정답: " + current.word + "\n뜻: " + current.mean;
+        
+        if (userAnswers[currentIndex] !== null) {
+            document.getElementById('answer').style.display = 'block';
+            document.getElementById('showAnswerBtn').style.display = 'none';
+            document.getElementById('scoreButtons').style.display = 'grid';
+        } else {
+            document.getElementById('answer').style.display = 'none';
+            document.getElementById('showAnswerBtn').style.display = 'flex';
+            document.getElementById('scoreButtons').style.display = 'none';
+        }
+        
+        document.getElementById('prevBtn').disabled = currentIndex === 0;
+        if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); }
+    }
+
+    function speakText() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const current = currentWords[currentIndex];
+            const utterance = new SpeechSynthesisUtterance(current.desc);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85; 
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function showAnswer() {
+        document.getElementById('answer').style.display = 'block';
+        document.getElementById('showAnswerBtn').style.display = 'none';
+        document.getElementById('scoreButtons').style.display = 'grid';
+    }
+
+    function recordScore(type) {
+        userAnswers[currentIndex] = type;
+        if (currentIndex < currentWords.length - 1) {
+            currentIndex++;
+            updateQuiz();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        let totalWrongCount = 0;
+        let halfWrong = 0;
+        let fullWrong = 0;
+        
+        userAnswers.forEach(type => {
+            if (type === 'both_no') { totalWrongCount += 1.0; fullWrong++; } 
+            else if (['eng_ok', 'kor_ok', 'kor_no', 'eng_no'].includes(type)) { totalWrongCount += 0.5; halfWrong++; }
+        });
+        
+        document.getElementById('finalScore').innerText = "총 틀린 개수: " + totalWrongCount + "개";
+        document.getElementById('wrongDetail').innerText = "(둘 다 틀림: " + fullWrong + "개 / 한쪽만 틀림: " + halfWrong + "개)";
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) { currentIndex--; updateQuiz(); }
+    }
+
+    function nextQuestion() {
+        if (currentIndex < currentWords.length - 1) { currentIndex++; updateQuiz(); } 
+        else { showFinalResult(); }
+    }
+
+    function restartQuiz() {
+        initQuiz();
+        document.getElementById('quiz-area').style.display = 'block';
+        document.getElementById('result-area').style.display = 'none';
+        updateQuiz();
+    }
+
+    window.onload = function() { initQuiz(); updateQuiz(); };
+</script>
+</body>
+</html>
